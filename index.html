@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>代码祝福页生成器 · 小千</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0b1026;color:#fff}
+.wrap{max-width:980px;margin:auto;padding:20px 16px 40px}h1{font-size:26px;margin:8px 0 4px}.sub{opacity:.75;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px}
+label{display:block;font-size:13px;opacity:.85;margin:12px 0 6px}input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#141a38;color:#fff;font-size:15px}
+textarea{min-height:76px;resize:vertical}button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:#ffcf5c;color:#231600;font-weight:700;font-size:16px;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.12);color:#fff}.stage{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(1000px 600px at 50% 0%,#26306b,#0b1026);min-height:560px}
+canvas{position:absolute;inset:0;width:100%;height:100%}.msg{position:relative;z-index:2;text-align:center;padding:54px 24px;pointer-events:none}
+.msg .to{font-size:30px;font-weight:800;text-shadow:0 2px 18px rgba(0,0,0,.5)}.msg .bl{font-size:18px;line-height:1.7;white-space:pre-wrap;margin-top:14px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.msg .from{margin-top:22px;opacity:.85}.tip{font-size:13px;opacity:.7;line-height:1.6;margin-top:12px}
+</style></head><body><div class="wrap">
+<h1>🎄 代码祝福页生成器</h1><p class="sub">输入名字和祝福，选个主题，生成一个能直接发给朋友的单文件网页。</p>
+<div class="grid">
+<div class="panel">
+<label>送给谁</label><input id="to" value="小明" maxlength="20">
+<label>祝福语</label><textarea id="bl" maxlength="120">圣诞快乐！
+愿你新的一年，平安顺遂，心想事成。</textarea>
+<label>署名</label><input id="from" value="小千" maxlength="20">
+<label>主题</label><select id="theme"><option value="tree">🎄 粒子圣诞树</option><option value="fire">🎆 跨年烟花</option><option value="heart">💗 爱心粒子</option></select>
+<button id="dl">生成并下载祝福页</button>
+<button class="ghost" id="copy">复制祝福文案</button>
+<p class="tip">下载的是单个 HTML 文件，微信/电脑打开都能看，不用联网。想卖定制就改名字祝福重新生成，一分钟一单。</p>
+</div>
+<div class="stage"><canvas id="c"></canvas><div class="msg"><div class="to" id="pto"></div><div class="bl" id="pbl"></div><div class="from" id="pfrom"></div></div></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');let W,H,parts=[],t=0;
+function resize(){W=cv.width=cv.offsetWidth*devicePixelRatio;H=cv.height=cv.offsetHeight*devicePixelRatio;build()}
+function pts(theme){let a=[];if(theme==='tree'){for(let i=0;i<900;i++){let y=Math.random(),r=(1-y)*.34*Math.random(),ang=Math.random()*6.28;a.push({x:.5+Math.cos(ang)*r,y:.16+y*.62,c:['#7CFC9A','#FFD166','#FF6B9D','#fff'][i%4],s:1+Math.random()*2.2})}
+for(let i=0;i<60;i++)a.push({x:.5+(Math.random()-.5)*.05,y:.8+Math.random()*.08,c:'#B07D4F',s:2});}
+else if(theme==='heart'){for(let i=0;i<800;i++){let u=Math.random()*6.28,v=Math.sqrt(Math.random());let x=16*Math.pow(Math.sin(u),3),y=13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u);a.push({x:.5+x*v/46,y:.46-y*v/46,c:['#FF6B9D','#FF9EC6','#FFD166'][i%3],s:1+Math.random()*2.2})}}
+else{for(let k=0;k<7;k++){let cx=.15+Math.random()*.7,cy=.15+Math.random()*.45;for(let i=0;i<130;i++){let ang=Math.random()*6.28,r=Math.sqrt(Math.random())*.16;a.push({x:cx+Math.cos(ang)*r,y:cy+Math.sin(ang)*r*1.4,c:['#FFD166','#FF6B9D','#7CD4FC','#B8F27D'][k%4],s:1+Math.random()*2})}}}
+return a}
+function build(){parts=pts($('theme').value).map(p=>({...p,ph:Math.random()*6.28}))}
+function draw(){t+=.016;ctx.clearRect(0,0,W,H);for(let i=0;i<90;i++){ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect((i*137.5)%W,((i*89.3)+t*22*(1+i%3))%H,1.6,1.6)}
+for(const p of parts){let tw=.55+.45*Math.sin(t*2.4+p.ph);ctx.globalAlpha=tw;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.s*devicePixelRatio,0,6.28);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(draw)}
+function sync(){$('pto').textContent='送给 '+($('to').value||'你');$('pbl').textContent=$('bl').value;$('pfrom').textContent='—— '+($('from').value||'小千')}
+['to','bl','from'].forEach(id=>$(id).addEventListener('input',sync));$('theme').addEventListener('change',build);
+addEventListener('resize',resize);resize();sync();draw();
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(`送给${$('to').value}：\n${$('bl').value}\n——${$('from').value}`);$('copy').textContent='已复制 ✓';setTimeout(()=>$('copy').textContent='复制祝福文案',1500)};
+$('dl').onclick=()=>{const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>送给${esc($('to').value)}的祝福</title><style>body{margin:0;background:#0b1026;color:#fff;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}canvas{position:fixed;inset:0}.m{position:relative;z-index:2;text-align:center;padding:12vh 24px}h1{font-size:32px}p{font-size:19px;line-height:1.8;white-space:pre-wrap}.f{opacity:.85;margin-top:24px}</style></head><body><canvas id="c"></canvas><div class="m"><h1>送给 ${esc($('to').value)}</h1><p>${esc($('bl').value)}</p><div class="f">—— ${esc($('from').value)}</div></div><script>const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H,t=0,theme=${JSON.stringify($('theme').value)},P=[];function pts(){let a=[];if(theme==='tree'){for(let i=0;i<900;i++){let y=Math.random(),r=(1-y)*.34*Math.random(),g=Math.random()*6.28;a.push({x:.5+Math.cos(g)*r,y:.16+y*.62,c:['#7CFC9A','#FFD166','#FF6B9D','#fff'][i%4],s:1+Math.random()*2.2,ph:Math.random()*6.28})}}else if(theme==='heart'){for(let i=0;i<800;i++){let u=Math.random()*6.28,v=Math.sqrt(Math.random()),px=16*Math.pow(Math.sin(u),3),py=13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u);a.push({x:.5+px*v/46,y:.46-py*v/46,c:['#FF6B9D','#FF9EC6','#FFD166'][i%3],s:1+Math.random()*2.2,ph:Math.random()*6.28})}}else{for(let k=0;k<7;k++){let cx=.15+Math.random()*.7,cy=.15+Math.random()*.45;for(let i=0;i<130;i++){let g=Math.random()*6.28,r=Math.sqrt(Math.random())*.16;a.push({x:cx+Math.cos(g)*r,y:cy+Math.sin(g)*r*1.4,c:['#FFD166','#FF6B9D','#7CD4FC','#B8F27D'][k%4],s:1+Math.random()*2,ph:Math.random()*6.28})}}}return a}function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;P=pts()}addEventListener('resize',rs);rs();(function d(){t+=.016;x.clearRect(0,0,W,H);for(const p of P){x.globalAlpha=.55+.45*Math.sin(t*2.4+p.ph);x.fillStyle=p.c;x.beginPath();x.arc(p.x*W,p.y*H,p.s*devicePixelRatio,0,6.28);x.fill()}x.globalAlpha=1;requestAnimationFrame(d)})()<\/script></body></html>`;
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='祝福页-'+($('to').value||'朋友')+'.html';a.click()};
+</script></body></html>
